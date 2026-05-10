@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PC Explorer — Anatomía de una Computadora</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #05080f;
+  --panel: #0a1020;
+  --card: #0c1525;
+  --border: #162a45;
+  --accent: #00e5ff;
+  --accent2: #ff6d00;
+  --accent3: #39ff14;
+  --glow: rgba(0,229,255,0.3);
+  --text: #b8d4ec;
+  --muted: #4a6a86;
+  --white: #eaf4ff;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Exo 2', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* scanline overlay */
+body::after {
+  content:'';
+  position:fixed;
+  inset:0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+  pointer-events:none;
+  z-index:9999;
+}
+
+/* grid bg */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+  background-size:50px 50px;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ══ NAV ══ */
+nav {
+  position:fixed;
+  top:0;left:0;right:0;
+  height:60px;
+  background:rgba(5,8,15,0.95);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 1.5rem;
+  z-index:1000;
+}
+
+.logo {
+  font-family:'Orbitron',monospace;
+  font-weight:900;
+  font-size:1rem;
+  color:var(--accent);
+  text-shadow:0 0 20px var(--accent);
+  letter-spacing:.12em;
+}
+.logo span{color:var(--accent2);}
+
+.ham {
+  width:38px;height:38px;
+  display:flex;flex-direction:column;
+  justify-content:center;gap:5px;
+  cursor:pointer;
+  border-radius:6px;
+  padding:4px;
+  transition:background .2s;
+}
+.ham:hover{background:rgba(0,229,255,0.1);}
+.ham span{
+  display:block;height:2px;
+  background:var(--accent);
+  border-radius:2px;
+  box-shadow:0 0 6px var(--accent);
+  transition:all .35s cubic-bezier(.68,-.55,.27,1.55);
+}
+.ham span:nth-child(1){width:26px;}
+.ham span:nth-child(2){width:18px;}
+.ham span:nth-child(3){width:22px;}
+.ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg);width:26px;}
+.ham.open span:nth-child(2){opacity:0;transform:scaleX(0);}
+.ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);width:26px;}
+
+/* ══ SIDE MENU ══ */
+.side-menu {
+  position:fixed;
+  top:60px;right:0;bottom:0;
+  width:260px;
+  background:rgba(10,16,32,0.98);
+  border-left:1px solid var(--border);
+  transform:translateX(100%);
+  transition:transform .4s cubic-bezier(.25,.46,.45,.94);
+  z-index:999;
+  display:flex;
+  flex-direction:column;
+  padding:1.5rem 1rem;
+  gap:.3rem;
+  overflow-y:auto;
+}
+.side-menu.open{transform:translateX(0);}
+
+.menu-head {
+  font-family:'Share Tech Mono',monospace;
+  font-size:.6rem;
+  letter-spacing:.25em;
+  color:var(--muted);
+  margin-bottom:.75rem;
+  padding-bottom:.5rem;
+  border-bottom:1px solid var(--border);
+}
+
+.m-item {
+  display:flex;
+  align-items:center;
+  gap:.6rem;
+  padding:.6rem .9rem;
+  border-radius:7px;
+  cursor:pointer;
+  transition:all .2s;
+  border:1px solid transparent;
+  font-size:.85rem;
+  font-weight:600;
+  color:var(--text);
+}
+.m-item:hover,.m-item.active {
+  background:rgba(0,229,255,0.07);
+  border-color:rgba(0,229,255,0.25);
+  color:var(--accent);
+}
+.m-icon{font-size:1.1rem;}
+
+.overlay {
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.55);
+  z-index:998;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s;
+}
+.overlay.show{opacity:1;pointer-events:all;}
+
+/* ══ HERO ══ */
+.hero {
+  padding:90px 1.5rem 2rem;
+  text-align:center;
+  position:relative;
+  z-index:1;
+}
+.hero-tag {
+  font-family:'Share Tech Mono',monospace;
+  font-size:.7rem;
+  letter-spacing:.3em;
+  color:var(--accent2);
+  margin-bottom:.6rem;
+}
+.hero h1 {
+  font-family:'Orbitron',monospace;
+  font-weight:900;
+  font-size:clamp(1.6rem,5vw,3rem);
+  color:var(--white);
+  text-shadow:0 0 60px rgba(0,229,255,.3);
+  margin-bottom:.75rem;
+  line-height:1.15;
+}
+.hero h1 em{color:var(--accent);font-style:normal;}
+.hero p {
+  color:var(--muted);
+  font-size:.9rem;
+  max-width:480px;
+  margin:0 auto;
+  line-height:1.8;
+}
+
+/* ══ ACCORDION LIST ══ */
+.parts-container {
+  max-width:900px;
+  margin:1.5rem auto 5rem;
+  padding:0 1.5rem;
+  position:relative;
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+  gap:.6rem;
+}
+
+.part-item {
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--card);
+  overflow:hidden;
+  transition:border-color .3s, box-shadow .3s;
+}
+.part-item.open {
+  border-color:var(--accent);
+  box-shadow:0 0 30px rgba(0,229,255,0.1);
+}
+
+/* ── HEADER (click zone) ── */
+.part-header {
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  padding:1rem 1.4rem;
+  cursor:pointer;
+  user-select:none;
+  transition:background .2s;
+}
+.part-header:hover{background:rgba(0,229,255,0.04);}
+
+.ph-num {
+  font-family:'Share Tech Mono',monospace;
+  font-size:.6rem;
+  color:var(--muted);
+  min-width:2rem;
+}
+.ph-icon {
+  font-size:1.6rem;
+  flex-shrink:0;
+  filter:drop-shadow(0 0 6px rgba(0,229,255,0.4));
+  transition:transform .3s;
+}
+.part-item.open .ph-icon{transform:scale(1.15) rotate(10deg);}
+
+.ph-name {
+  flex:1;
+  font-family:'Orbitron',monospace;
+  font-weight:700;
+  font-size:clamp(.85rem,2vw,1.1rem);
+  color:var(--white);
+  letter-spacing:.05em;
+}
+.ph-sub {
+  font-size:.7rem;
+  color:var(--muted);
+  font-family:'Share Tech Mono',monospace;
+  letter-spacing:.08em;
+}
+.ph-arrow {
+  font-size:1rem;
+  color:var(--muted);
+  transition:transform .35s, color .2s;
+  margin-left:auto;
+  flex-shrink:0;
+}
+.part-item.open .ph-arrow{transform:rotate(180deg);color:var(--accent);}
+
+/* ── EXPAND PANEL ── */
+.part-body {
+  display:grid;
+  grid-template-rows:0fr;
+  transition:grid-template-rows .45s cubic-bezier(.4,0,.2,1);
+}
+.part-item.open .part-body{grid-template-rows:1fr;}
+
+.part-body-inner {
+  overflow:hidden;
+}
+
+.part-content {
+  display:grid;
+  grid-template-columns:240px 1fr;
+  gap:0;
+  border-top:1px solid var(--border);
+}
+
+@media(max-width:640px){
+  .part-content{grid-template-columns:1fr;}
+}
+
+/* ── VIEWER ── */
+.viewer {
+  background:linear-gradient(160deg,#08121e 0%,#050c18 100%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:2rem 1.5rem;
+  gap:1rem;
+  border-right:1px solid var(--border);
+  position:relative;
+  overflow:hidden;
+  min-height:220px;
+}
+.viewer::before {
+  content:'';
+  position:absolute;
+  width:140px;height:140px;
+  background:radial-gradient(circle,rgba(0,229,255,.12) 0%,transparent 70%);
+  border-radius:50%;
+  pointer-events:none;
+}
+.badge {
+  position:absolute;
+  top:.75rem;right:.75rem;
+  font-family:'Orbitron',monospace;
+  font-size:.5rem;
+  letter-spacing:.1em;
+  color:var(--accent);
+  border:1px solid rgba(0,229,255,.4);
+  border-radius:4px;
+  padding:.2rem .4rem;
+}
+.model {
+  font-size:4.5rem;
+  cursor:grab;
+  position:relative;
+  z-index:1;
+  filter:drop-shadow(0 0 16px rgba(0,229,255,.5));
+  animation:floatY 3s ease-in-out infinite;
+  display:block;
+  transform-style:preserve-3d;
+}
+.model:active{cursor:grabbing;}
+@keyframes floatY{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-8px);}
+}
+.drag-hint {
+  font-family:'Share Tech Mono',monospace;
+  font-size:.58rem;
+  letter-spacing:.15em;
+  color:var(--muted);
+  position:relative;z-index:1;
+}
+
+/* ── INFO ── */
+.info {
+  padding:1.5rem;
+  display:flex;
+  flex-direction:column;
+  gap:.9rem;
+}
+.info-title {
+  font-family:'Orbitron',monospace;
+  font-size:1rem;
+  font-weight:700;
+  color:var(--white);
+}
+.info-desc {
+  font-size:.85rem;
+  line-height:1.85;
+  color:var(--text);
+}
+.info-desc strong{color:var(--accent);font-weight:600;}
+
+.specs {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:.4rem;
+}
+.spec {
+  background:rgba(0,229,255,0.04);
+  border:1px solid rgba(0,229,255,0.12);
+  border-radius:6px;
+  padding:.45rem .65rem;
+}
+.spec-lbl {
+  font-family:'Share Tech Mono',monospace;
+  font-size:.55rem;
+  letter-spacing:.1em;
+  color:var(--muted);
+}
+.spec-val {
+  font-size:.78rem;
+  font-weight:700;
+  color:var(--accent);
+  margin-top:.1rem;
+}
+
+.imp-row{display:flex;flex-direction:column;gap:.3rem;}
+.imp-lbl{font-family:'Share Tech Mono',monospace;font-size:.58rem;color:var(--muted);letter-spacing:.1em;}
+.bar-track{height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;}
+.bar-fill{
+  height:100%;
+  border-radius:2px;
+  background:linear-gradient(90deg,var(--accent2),var(--accent));
+  box-shadow:0 0 6px var(--accent);
+  width:0;
+  transition:width 1s .2s ease;
+}
+.part-item.open .bar-fill{width:var(--imp);}
+
+/* ══ FOOTER ══ */
+footer{
+  position:relative;z-index:1;
+  text-align:center;
+  padding:1.5rem;
+  font-family:'Share Tech Mono',monospace;
+  font-size:.65rem;
+  color:var(--muted);
+  letter-spacing:.1em;
+  border-top:1px solid var(--border);
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">PC<span>.</span>EXPLORER</div>
+  <div class="ham" id="ham" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<!-- SIDE MENU -->
+<div class="side-menu" id="sideMenu">
+  <div class="menu-head">// COMPONENTES</div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">// GUÍA INTERACTIVA DE HARDWARE</div>
+  <h1>Anatomía de una<br><em>Computadora</em></h1>
+  <p>Toca el nombre de cada componente para descubrir qué hace, cómo funciona y por qué lo necesitas.</p>
+</div>
+
+<!-- ACCORDION -->
+<div class="parts-container" id="partsContainer"></div>
+
+<footer>// PC EXPLORER &nbsp;·&nbsp; GUÍA DE COMPONENTES &nbsp;·&nbsp; TOCA PARA EXPLORAR</footer>
+
+<script>
+const parts = [
+  {
+    id:'cpu', num:'01', icon:'🖥️', name:'CPU', sub:'Procesador Central',
+    imp:98,
+    desc:'El <strong>cerebro de la computadora</strong>. Ejecuta cada instrucción de los programas: abrir apps, calcular datos, controlar periféricos. A mayor frecuencia (GHz) y más núcleos, más potente y veloz será tu PC para multitarea y renderizado.',
+    specs:[
+      {l:'VELOCIDAD',v:'3.5 – 5.8 GHz'},
+      {l:'NÚCLEOS',v:'4 – 24 cores'},
+      {l:'CACHÉ L3',v:'Hasta 64 MB'},
+      {l:'TDP',v:'65 – 253 W'},
+    ]
+  },
+  {
+    id:'gpu', num:'02', icon:'🎮', name:'GPU', sub:'Tarjeta Gráfica',
+    imp:92,
+    desc:'Procesa y renderiza <strong>gráficos, video y 3D</strong> con miles de núcleos paralelos. Indispensable para gaming, diseño, edición de video e inteligencia artificial. Su VRAM almacena texturas para un acceso ultrarrápido.',
+    specs:[
+      {l:'VRAM',v:'4 – 24 GB'},
+      {l:'NÚCLEOS CUDA',v:'Hasta 16,384'},
+      {l:'ANCHO BANDA',v:'Hasta 1,008 GB/s'},
+      {l:'CONSUMO',v:'100 – 450 W'},
+    ]
+  },
+  {
+    id:'ram', num:'03', icon:'📋', name:'RAM', sub:'Memoria de Acceso Rápido',
+    imp:85,
+    desc:'La <strong>memoria de trabajo temporal</strong>. Mantiene activos los datos de los programas en uso para que el CPU los acceda al instante. Más RAM = más apps abiertas sin lentitud. Es volátil: se borra al apagar el equipo.',
+    specs:[
+      {l:'CAPACIDAD',v:'8 – 192 GB'},
+      {l:'VELOCIDAD',v:'3200 – 6400 MT/s'},
+      {l:'TIPO',v:'DDR4 / DDR5'},
+      {l:'LATENCIA',v:'CL14 – CL36'},
+    ]
+  },
+  {
+    id:'ssd', num:'04', icon:'💾', name:'SSD NVMe', sub:'Almacenamiento Sólido',
+    imp:88,
+    desc:'Guarda <strong>permanentemente</strong> el sistema operativo, apps y archivos. Los NVMe son hasta 35× más rápidos que los HDD, acelerando el arranque del sistema y la carga de juegos drásticamente. No tiene partes móviles.',
+    specs:[
+      {l:'CAPACIDAD',v:'256 GB – 8 TB'},
+      {l:'LECTURA SEQ.',v:'Hasta 7,400 MB/s'},
+      {l:'INTERFAZ',v:'PCIe 4.0 / 5.0'},
+      {l:'FORMATO',v:'M.2 2280'},
+    ]
+  },
+  {
+    id:'hdd', num:'05', icon:'🗄️', name:'HDD', sub:'Disco Duro Mecánico',
+    imp:60,
+    desc:'Almacena grandes cantidades de datos a bajo costo. Usa <strong>platos magnéticos giratorios</strong> para leer y escribir. Más lento que el SSD pero ideal como almacenamiento secundario para archivos, backups y colecciones de medios.',
+    specs:[
+      {l:'CAPACIDAD',v:'500 GB – 20 TB'},
+      {l:'VELOCIDAD',v:'5400 – 7200 RPM'},
+      {l:'LECTURA SEQ.',v:'~180 MB/s'},
+      {l:'INTERFAZ',v:'SATA III'},
+    ]
+  },
+  {
+    id:'mb', num:'06', icon:'🔧', name:'Motherboard', sub:'Placa Madre',
+    imp:95,
+    desc:'El <strong>esqueleto y sistema nervioso</strong> de la PC. Interconecta CPU, RAM, GPU, almacenamiento y periféricos. El chipset determina compatibilidad, velocidades de bus y opciones de expansión. Todo pasa por aquí.',
+    specs:[
+      {l:'FORMATO',v:'ATX / mATX / ITX'},
+      {l:'SOCKET CPU',v:'AM5 / LGA1700'},
+      {l:'SLOTS RAM',v:'2 – 4 ranuras'},
+      {l:'PCIE',v:'x16 / x4 / x1'},
+    ]
+  },
+  {
+    id:'psu', num:'07', icon:'⚡', name:'PSU', sub:'Fuente de Poder',
+    imp:93,
+    desc:'Convierte la corriente alterna del enchufe en <strong>corriente continua estable</strong> para cada componente. Una fuente de mala calidad puede dañar todo el hardware. La certificación 80+ garantiza eficiencia y menos calor generado.',
+    specs:[
+      {l:'POTENCIA',v:'550 – 1600 W'},
+      {l:'EFICIENCIA',v:'80+ Bronze/Gold'},
+      {l:'MODULARIDAD',v:'Full / Semi'},
+      {l:'PROTECCIONES',v:'OVP/OCP/SCP'},
+    ]
+  },
+  {
+    id:'cooler', num:'08', icon:'❄️', name:'Cooler CPU', sub:'Sistema de Enfriamiento',
+    imp:80,
+    desc:'Mantiene el CPU dentro de <strong>temperaturas seguras</strong> para evitar throttling y daños. Los AIO líquidos ofrecen mayor disipación para overclocking. Sin enfriamiento adecuado, el sistema se ralentiza o se apaga de emergencia.',
+    specs:[
+      {l:'TIPO',v:'Air / AIO Liquid'},
+      {l:'RADIADOR',v:'120 – 360 mm'},
+      {l:'TEMP. ÓPTIMA',v:'< 85°C en carga'},
+      {l:'RUIDO',v:'20 – 40 dBA'},
+    ]
+  },
+  {
+    id:'case', num:'09', icon:'🖱️', name:'Case / Gabinete', sub:'Chasis de la PC',
+    imp:55,
+    desc:'Aloja y <strong>protege todos los componentes</strong>. Gestiona el flujo de aire interno para mantener temperaturas bajas. Un buen gabinete tiene paneles de vidrio templado, soporte para múltiples fans y un layout de airflow optimizado.',
+    specs:[
+      {l:'FORMATO',v:'Full / Mid / Mini'},
+      {l:'MATERIAL',v:'Steel / Aluminum'},
+      {l:'SLOTS FANS',v:'2 – 6 posiciones'},
+      {l:'VIDRIO',v:'Templado / Acrílico'},
+    ]
+  },
+  {
+    id:'monitor', num:'10', icon:'🖥️', name:'Monitor', sub:'Pantalla de Salida',
+    imp:75,
+    desc:'La <strong>ventana visual</strong> de la computadora. El panel determina colores, ángulos de visión y tiempo de respuesta. Para gaming se priorizan Hz altos (165–360 Hz); para diseño, mayor fidelidad de color (sRGB, DCI-P3).',
+    specs:[
+      {l:'RESOLUCIÓN',v:'1080p – 4K'},
+      {l:'FRECUENCIA',v:'60 – 360 Hz'},
+      {l:'PANEL',v:'IPS / VA / OLED'},
+      {l:'RESPUESTA',v:'1 – 5 ms GtG'},
+    ]
+  },
+  {
+    id:'os', num:'11', icon:'💿', name:'Sistema Operativo', sub:'Software de Control',
+    imp:99,
+    desc:'El <strong>software fundamental</strong> que gestiona todo el hardware y permite ejecutar aplicaciones. Actúa como intermediario entre el usuario y los componentes físicos. Sin él, la computadora no puede funcionar.',
+    specs:[
+      {l:'EJEMPLOS',v:'Windows / Linux'},
+      {l:'KERNEL',v:'NT / Unix-like'},
+      {l:'ALMACEN. REQ.',v:'~20 – 64 GB'},
+      {l:'RAM MÍNIMA',v:'4 – 8 GB'},
+    ]
+  },
+  {
+    id:'pcie', num:'12', icon:'📡', name:'Tarjeta de Red / WiFi', sub:'Conectividad',
+    imp:65,
+    desc:'Permite la <strong>conexión a internet y redes locales</strong>. Las tarjetas WiFi 6E ofrecen velocidades de hasta 10 Gbps inalámbricas. El Ethernet por cable sigue siendo la opción más estable para gaming y streaming.',
+    specs:[
+      {l:'ESTANDAR',v:'WiFi 6 / 6E'},
+      {l:'BANDA',v:'2.4 / 5 / 6 GHz'},
+      {l:'ETHERNET',v:'1 / 2.5 / 10 Gbps'},
+      {l:'INTERFAZ',v:'PCIe / USB'},
+    ]
+  },
+  {
+    id:'audio', num:'13', icon:'🔊', name:'Tarjeta de Sonido', sub:'Procesamiento de Audio',
+    imp:50,
+    desc:'Procesa y <strong>mejora la calidad del audio</strong> de salida e entrada. Las tarjetas dedicadas tienen DACs (convertidores digital-analógico) de mayor calidad que el audio integrado, reduciendo interferencias y mejorando la nitidez del sonido.',
+    specs:[
+      {l:'CANALES',v:'2.0 – 7.1'},
+      {l:'SNR',v:'110 – 127 dB'},
+      {l:'INTERFAZ',v:'PCIe / USB'},
+      {l:'SAMPLE RATE',v:'44.1 – 384 kHz'},
+    ]
+  },
+  {
+    id:'ups', num:'14', icon:'🔋', name:'UPS', sub:'Sistema de Alimentación Ininterrumpida',
+    imp:70,
+    desc:'Proporciona <strong>energía de respaldo</strong> en caso de apagones, protegiendo tu PC y tus datos. Filtra picos de voltaje que pueden dañar componentes y da tiempo suficiente para guardar el trabajo y apagar el equipo de forma segura.',
+    specs:[
+      {l:'CAPACIDAD',v:'600 – 3000 VA'},
+      {l:'AUTONOMÍA',v:'5 – 30 minutos'},
+      {l:'TIPO',v:'Line-Int / On-Line'},
+      {l:'SALIDAS',v:'4 – 8 tomas'},
+    ]
+  },
+  {
+    id:'thermal', num:'15', icon:'🌡️', name:'Pasta Térmica', sub:'Interfaz de Conducción',
+    imp:72,
+    desc:'Material conductor que <strong>elimina microscópicas bolsas de aire</strong> entre el CPU y el cooler, mejorando dramáticamente la transferencia de calor. Una buena pasta térmica puede reducir temperaturas hasta 15°C versus sin aplicar.',
+    specs:[
+      {l:'CONDUCTIVIDAD',v:'4 – 14 W/m·K'},
+      {l:'MATERIAL',v:'Silicona / Líquido'},
+      {l:'VIDA ÚTIL',v:'3 – 5 años'},
+      {l:'APLICACIÓN',v:'Grano de arroz'},
+    ]
+  },
+];
+
+// Build menu
+const sideMenu = document.getElementById('sideMenu');
+const menuHead = sideMenu.querySelector('.menu-head');
+
+parts.forEach(p => {
+  const el = document.createElement('div');
+  el.className='m-item';
+  el.id='menu-'+p.id;
+  el.innerHTML=`<span class="m-icon">${p.icon}</span>${p.name}`;
+  el.onclick=()=>{ scrollToItem(p.id); toggleMenu(); };
+  sideMenu.appendChild(el);
+});
+
+// Build accordion
+const container = document.getElementById('partsContainer');
+
+parts.forEach(p => {
+  const item = document.createElement('div');
+  item.className='part-item';
+  item.id='item-'+p.id;
+
+  item.innerHTML=`
+    <div class="part-header" onclick="toggle('${p.id}')">
+      <span class="ph-num">${p.num}</span>
+      <span class="ph-icon">${p.icon}</span>
+      <div>
+        <div class="ph-name">${p.name}</div>
+        <div class="ph-sub">${p.sub}</div>
+      </div>
+      <span class="ph-arrow">▼</span>
+    </div>
+    <div class="part-body">
+      <div class="part-body-inner">
+        <div class="part-content">
+          <div class="viewer">
+            <div class="badge">360°</div>
+            <span class="model" data-rot="0">${p.icon}</span>
+            <div class="drag-hint">↔ ARRASTRA PARA GIRAR</div>
+          </div>
+          <div class="info">
+            <div class="info-title">${p.name} — ${p.sub}</div>
+            <div class="info-desc">${p.desc}</div>
+            <div class="specs">
+              ${p.specs.map(s=>`<div class="spec"><div class="spec-lbl">${s.l}</div><div class="spec-val">${s.v}</div></div>`).join('')}
+            </div>
+            <div class="imp-row">
+              <div class="imp-lbl">IMPORTANCIA EN EL SISTEMA — ${p.imp}%</div>
+              <div class="bar-track"><div class="bar-fill" style="--imp:${p.imp}%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  container.appendChild(item);
+  initDrag(item.querySelector('.model'));
+});
+
+// ── TOGGLE ──
+let openId = null;
+function toggle(id) {
+  const item = document.getElementById('item-'+id);
+  const menuItem = document.getElementById('menu-'+id);
+
+  if(openId && openId !== id) {
+    const prev = document.getElementById('item-'+openId);
+    if(prev){
+      prev.classList.remove('open');
+      document.getElementById('menu-'+openId)?.classList.remove('active');
+    }
+  }
+
+  if(item.classList.contains('open')) {
+    item.classList.remove('open');
+    menuItem?.classList.remove('active');
+    openId = null;
+  } else {
+    item.classList.add('open');
+    menuItem?.classList.add('active');
+    openId = id;
+    setTimeout(()=>{
+      item.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }, 100);
+  }
+}
+
+function scrollToItem(id) {
+  const item = document.getElementById('item-'+id);
+  if(!item.classList.contains('open')) toggle(id);
+  setTimeout(()=>item.scrollIntoView({behavior:'smooth',block:'start'}), 50);
+}
+
+// ── HAMBURGER ──
+function toggleMenu() {
+  document.getElementById('ham').classList.toggle('open');
+  document.getElementById('sideMenu').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+
+// ── DRAG 360 ──
+function initDrag(model) {
+  let drag=false, startX=0, lastX=0, rot=0, vel=0, raf=null;
+
+  function down(e){
+    drag=true;
+    startX=lastX=(e.touches?e.touches[0].clientX:e.clientX);
+    model.style.animation='none';
+    cancelAnimationFrame(raf);
+    e.stopPropagation();
+  }
+  function move(e){
+    if(!drag)return;
+    const x=e.touches?e.touches[0].clientX:e.clientX;
+    vel=x-lastX;
+    rot+=vel*1.3;
+    model.style.transform=`rotateY(${rot}deg) translateY(0)`;
+    lastX=x;
+  }
+  function up(){
+    if(!drag)return;
+    drag=false;
+    (function inertia(){
+      vel*=0.9;
+      rot+=vel;
+      model.style.transform=`rotateY(${rot}deg) translateY(0)`;
+      if(Math.abs(vel)>0.3) raf=requestAnimationFrame(inertia);
+      else model.style.animation='';
+    })();
+  }
+  model.addEventListener('mousedown',down);
+  window.addEventListener('mousemove',move);
+  window.addEventListener('mouseup',up);
+  model.addEventListener('touchstart',down,{passive:true});
+  window.addEventListener('touchmove',move,{passive:true});
+  window.addEventListener('touchend',up);
+}
+</script>
+</body>
+</html>

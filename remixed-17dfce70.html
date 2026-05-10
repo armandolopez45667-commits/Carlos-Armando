@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON ECLIPSE — Discoteca</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon-pink: #ff00aa;
+    --neon-cyan: #00f5ff;
+    --neon-purple: #bf00ff;
+    --neon-gold: #ffd700;
+    --dark: #030008;
+    --dark2: #0a0015;
+    --glass: rgba(255,255,255,0.04);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: #fff;
+    font-family: 'Exo 2', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 18px; height: 18px;
+    border: 2px solid var(--neon-cyan);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, background 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-dot {
+    width: 5px; height: 5px;
+    background: var(--neon-pink);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+  }
+
+  /* DISCO BACKGROUND */
+  .disco-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 20% 50%, #1a0030 0%, var(--dark) 60%),
+                radial-gradient(ellipse at 80% 20%, #00103a 0%, transparent 50%);
+  }
+
+  .disco-floor {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 35%;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0px, transparent 48px,
+      rgba(255,255,255,0.03) 48px, rgba(255,255,255,0.03) 50px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px, transparent 48px,
+      rgba(255,255,255,0.03) 48px, rgba(255,255,255,0.03) 50px
+    );
+    perspective: 600px;
+    transform: perspective(400px) rotateX(30deg);
+    transform-origin: bottom;
+    opacity: 0.6;
+  }
+
+  .laser { position: absolute; width: 2px; opacity: 0; animation: laserBeam 4s infinite; transform-origin: top center; }
+  .laser:nth-child(1) { height: 60vh; left: 15%; background: linear-gradient(to bottom, var(--neon-pink), transparent); animation-delay: 0s; }
+  .laser:nth-child(2) { height: 70vh; left: 35%; background: linear-gradient(to bottom, var(--neon-cyan), transparent); animation-delay: 0.7s; }
+  .laser:nth-child(3) { height: 55vh; left: 55%; background: linear-gradient(to bottom, var(--neon-purple), transparent); animation-delay: 1.4s; }
+  .laser:nth-child(4) { height: 65vh; left: 75%; background: linear-gradient(to bottom, var(--neon-pink), transparent); animation-delay: 2.1s; }
+  .laser:nth-child(5) { height: 80vh; left: 90%; background: linear-gradient(to bottom, var(--neon-cyan), transparent); animation-delay: 0.35s; }
+
+  @keyframes laserBeam {
+    0% { opacity: 0; transform: rotate(-15deg); }
+    20% { opacity: 0.7; transform: rotate(15deg); }
+    50% { opacity: 0.4; transform: rotate(-10deg); }
+    80% { opacity: 0.7; transform: rotate(10deg); }
+    100% { opacity: 0; transform: rotate(-15deg); }
+  }
+
+  /* PARTICLES */
+  .particles { position: absolute; inset: 0; }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    animation: float linear infinite;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+
+  /* DISCO BALL */
+  .disco-ball {
+    position: absolute;
+    top: 5%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff 0%, #ccc 30%, #888 60%, #444 100%);
+    box-shadow: 0 0 30px rgba(255,255,255,0.3),
+                inset -10px -10px 20px rgba(0,0,0,0.5);
+    animation: rotateBall 8s linear infinite;
+    overflow: hidden;
+  }
+  .disco-ball::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent 0px, transparent 6px, rgba(255,255,255,0.15) 6px, rgba(255,255,255,0.15) 7px
+    ),
+    repeating-linear-gradient(
+      90deg, transparent 0px, transparent 6px, rgba(255,255,255,0.15) 6px, rgba(255,255,255,0.15) 7px
+    );
+    border-radius: 50%;
+  }
+  .disco-ball-wire {
+    position: absolute;
+    top: 0; left: 50%;
+    width: 2px; height: 5%;
+    background: rgba(255,255,255,0.3);
+    transform: translateX(-50%);
+  }
+  @keyframes rotateBall { from { transform: translateX(-50%) rotate(0deg); } to { transform: translateX(-50%) rotate(360deg); } }
+
+  .ball-light {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    animation: ballReflect 3s linear infinite;
+  }
+  @keyframes ballReflect {
+    0% { transform: translate(0,0) scale(1); opacity: 0.9; }
+    50% { transform: translate(var(--tx), var(--ty)) scale(0.5); opacity: 0.4; }
+    100% { transform: translate(calc(var(--tx)*2), calc(var(--ty)*2)) scale(0); opacity: 0; }
+  }
+
+  /* LAYOUT */
+  .content { position: relative; z-index: 1; }
+
+  /* NAVBAR */
+  nav {
+    position: fixed; top: 0; width: 100%;
+    padding: 18px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(3,0,8,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,0,170,0.2);
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.5rem;
+    letter-spacing: 4px;
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 0 10px var(--neon-pink));
+  }
+  .nav-links { display: flex; gap: 30px; list-style: none; }
+  .nav-links a {
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.3s;
+    font-family: 'Orbitron', monospace;
+  }
+  .nav-links a:hover { color: var(--neon-cyan); text-shadow: 0 0 10px var(--neon-cyan); }
+
+  .live-time {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    color: var(--neon-gold);
+    text-shadow: 0 0 10px var(--neon-gold);
+    letter-spacing: 2px;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 120px 20px 60px;
+  }
+  .hero-tag {
+    font-size: 0.75rem;
+    letter-spacing: 6px;
+    color: var(--neon-cyan);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    animation: fadeUp 1s ease both;
+  }
+  .hero-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(3rem, 10vw, 8rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -2px;
+    animation: fadeUp 1s ease 0.2s both;
+  }
+  .hero-title span:nth-child(1) {
+    display: block;
+    background: linear-gradient(135deg, #fff 0%, var(--neon-cyan) 50%, #fff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 30px rgba(0,245,255,0.5));
+  }
+  .hero-title span:nth-child(2) {
+    display: block;
+    background: linear-gradient(135deg, var(--neon-pink) 0%, var(--neon-purple) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 30px rgba(255,0,170,0.7));
+  }
+  .hero-sub {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-top: 20px;
+    animation: fadeUp 1s ease 0.4s both;
+  }
+  .hero-cta {
+    margin-top: 50px;
+    display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 1s ease 0.6s both;
+  }
+  .btn-primary {
+    padding: 14px 36px;
+    background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+    border: none; border-radius: 2px;
+    color: #fff;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.3s;
+    box-shadow: 0 0 30px rgba(255,0,170,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(255,0,170,0.7); }
+  .btn-secondary {
+    padding: 14px 36px;
+    background: transparent;
+    border: 1px solid var(--neon-cyan);
+    border-radius: 2px;
+    color: var(--neon-cyan);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.3s;
+  }
+  .btn-secondary:hover { background: rgba(0,245,255,0.1); box-shadow: 0 0 30px rgba(0,245,255,0.3); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SCHEDULE */
+  section { padding: 80px 40px; max-width: 1200px; margin: 0 auto; }
+  .section-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 5px;
+    color: var(--neon-pink);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 900;
+    margin-bottom: 50px;
+    background: linear-gradient(90deg, #fff, rgba(255,255,255,0.6));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .schedule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .schedule-card {
+    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 4px;
+    padding: 28px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .schedule-card:hover { border-color: var(--neon-pink); transform: translateY(-4px); background: rgba(255,0,170,0.05); }
+  .schedule-card.open { border-color: rgba(0,245,255,0.4); }
+  .schedule-card.open::before {
+    content: 'ABIERTO';
+    position: absolute; top: 10px; right: 10px;
+    font-size: 0.6rem; letter-spacing: 2px;
+    color: var(--neon-cyan);
+    font-family: 'Orbitron', monospace;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .schedule-day { font-family: 'Orbitron', monospace; font-size: 0.9rem; letter-spacing: 2px; color: rgba(255,255,255,0.5); margin-bottom: 10px; }
+  .schedule-time { font-family: 'Orbitron', monospace; font-size: 1.3rem; font-weight: 700; color: var(--neon-gold); }
+  .schedule-note { font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 8px; }
+  .schedule-closed { color: rgba(255,255,255,0.2); font-size: 0.9rem; }
+
+  /* DRINKS */
+  .drinks-section { padding: 80px 40px; }
+  .drinks-section > * { max-width: 1200px; margin-left: auto; margin-right: auto; }
+  .drinks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; }
+  .drink-card {
+    background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px;
+    padding: 30px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+  }
+  .drink-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.4s;
+  }
+  .drink-card:hover::after { transform: scaleX(1); }
+  .drink-card:hover { transform: translateY(-6px); border-color: rgba(255,255,255,0.1); }
+  .drink-icon { font-size: 2.5rem; margin-bottom: 16px; }
+  .drink-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .drink-desc { font-size: 0.85rem; color: rgba(255,255,255,0.5); line-height: 1.6; margin-bottom: 16px; }
+  .drink-price { font-family: 'Orbitron', monospace; font-size: 1.1rem; font-weight: 700; }
+
+  /* PROMOS */
+  .promo-banner {
+    background: linear-gradient(135deg, rgba(255,0,170,0.15), rgba(191,0,255,0.15));
+    border: 1px solid rgba(255,0,170,0.3);
+    border-radius: 8px;
+    padding: 30px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .promo-text h3 { font-family: 'Orbitron', monospace; font-size: 1.1rem; margin-bottom: 6px; color: var(--neon-pink); }
+  .promo-text p { color: rgba(255,255,255,0.6); font-size: 0.9rem; }
+  .promo-badge {
+    background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+    border-radius: 4px;
+    padding: 8px 20px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* CHAT ASSISTANT */
+  .chat-widget {
+    position: fixed;
+    bottom: 30px; right: 30px;
+    z-index: 200;
+  }
+  .chat-bubble {
+    width: 60px; height: 60px;
+    background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    cursor: none;
+    box-shadow: 0 0 30px rgba(255,0,170,0.5);
+    animation: chatPulse 3s infinite;
+    transition: transform 0.3s;
+  }
+  .chat-bubble:hover { transform: scale(1.1); }
+  @keyframes chatPulse {
+    0%,100% { box-shadow: 0 0 30px rgba(255,0,170,0.5); }
+    50% { box-shadow: 0 0 50px rgba(255,0,170,0.9), 0 0 80px rgba(255,0,170,0.3); }
+  }
+  .chat-panel {
+    position: absolute;
+    bottom: 80px; right: 0;
+    width: 340px;
+    background: rgba(10,0,21,0.97);
+    border: 1px solid rgba(255,0,170,0.3);
+    border-radius: 12px;
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 0 50px rgba(255,0,170,0.2);
+  }
+  .chat-panel.open { display: flex; }
+  .chat-header {
+    background: linear-gradient(135deg, rgba(255,0,170,0.2), rgba(191,0,255,0.2));
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid rgba(255,0,170,0.2);
+  }
+  .chat-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  .chat-title { font-family: 'Orbitron', monospace; font-size: 0.8rem; letter-spacing: 1px; }
+  .chat-status { font-size: 0.7rem; color: #00ff88; display: flex; align-items: center; gap: 4px; }
+  .chat-status::before { content: '●'; animation: pulse 2s infinite; }
+  .chat-messages {
+    flex: 1; padding: 16px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 12px;
+    max-height: 300px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,0,170,0.3) transparent;
+  }
+  .msg {
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    max-width: 85%;
+    animation: msgIn 0.3s ease;
+  }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .msg.bot {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-bottom-left-radius: 2px;
+    align-self: flex-start;
+  }
+  .msg.user {
+    background: linear-gradient(135deg, rgba(255,0,170,0.3), rgba(191,0,255,0.3));
+    border: 1px solid rgba(255,0,170,0.3);
+    border-bottom-right-radius: 2px;
+    align-self: flex-end;
+  }
+  .quick-btns {
+    padding: 8px 16px;
+    display: flex; flex-wrap: wrap; gap: 8px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .quick-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.7);
+    cursor: none;
+    transition: all 0.2s;
+    font-family: 'Exo 2', sans-serif;
+  }
+  .quick-btn:hover { background: rgba(255,0,170,0.2); border-color: var(--neon-pink); color: #fff; }
+  .chat-input-row {
+    padding: 12px 16px;
+    display: flex; gap: 10px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+  }
+  .chat-input {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 8px 14px;
+    color: #fff;
+    font-size: 0.85rem;
+    font-family: 'Exo 2', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    cursor: text;
+  }
+  .chat-input:focus { border-color: var(--neon-pink); }
+  .chat-send {
+    background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+    border: none; border-radius: 50%;
+    width: 36px; height: 36px;
+    color: #fff; font-size: 1rem;
+    cursor: none;
+    transition: transform 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .chat-send:hover { transform: scale(1.1); }
+
+  /* TYPING INDICATOR */
+  .typing { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+  .typing span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--neon-pink);
+    animation: typingDot 1.4s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typingDot { 0%,60%,100% { opacity: 0.3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-4px); } }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 60px 40px 30px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    position: relative; z-index: 1;
+  }
+  footer .logo { font-size: 2rem; display: block; margin-bottom: 12px; }
+  footer p { color: rgba(255,255,255,0.3); font-size: 0.8rem; letter-spacing: 2px; }
+
+  /* SEPARATOR */
+  .sep {
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple));
+    margin-bottom: 40px;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: var(--neon-pink); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<!-- DISCO BACKGROUND -->
+<div class="disco-bg">
+  <div class="disco-ball-wire"></div>
+  <div class="disco-ball"></div>
+  <div class="laser"></div>
+  <div class="laser"></div>
+  <div class="laser"></div>
+  <div class="laser"></div>
+  <div class="laser"></div>
+  <div class="particles" id="particles"></div>
+  <div class="disco-floor"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">NEON ECLIPSE</div>
+  <ul class="nav-links">
+    <li><a href="#horarios">Horarios</a></li>
+    <li><a href="#bebidas">Bebidas</a></li>
+    <li><a href="#promos">Promos</a></li>
+  </ul>
+  <div class="live-time" id="clock">00:00:00</div>
+</nav>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-tag">✦ La noche más legendaria te espera ✦</div>
+    <h1 class="hero-title">
+      <span>NEON</span>
+      <span>ECLIPSE</span>
+    </h1>
+    <p class="hero-sub">Discoteca · Bar · Experiencia</p>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="openChat()">🤖 Asistente Virtual</button>
+      <button class="btn-secondary" onclick="document.getElementById('horarios').scrollIntoView()">Ver Horarios</button>
+    </div>
+  </section>
+
+  <!-- HORARIOS -->
+  <section id="horarios" style="position:relative;z-index:1;">
+    <div class="section-label">⏰ Cuándo visitarnos</div>
+    <h2 class="section-title">Horarios de Apertura</h2>
+    <div class="sep"></div>
+    <div class="schedule-grid" id="scheduleGrid"></div>
+  </section>
+
+  <!-- BEBIDAS -->
+  <section id="bebidas" style="position:relative;z-index:1;">
+    <div class="section-label">🍹 Lo que servimos</div>
+    <h2 class="section-title">Nuestras Bebidas</h2>
+    <div class="sep"></div>
+    <div class="drinks-grid">
+      <div class="drink-card" style="--accent: #ff00aa;">
+        <div class="drink-icon">🥂</div>
+        <div class="drink-name" style="color:#ff00aa;">Champagne Rosé</div>
+        <div class="drink-desc">Burbujas suaves con toque afrutado. La elegancia en cada sorbo.</div>
+        <div class="drink-price" style="color:#ff00aa;">$85</div>
+      </div>
+      <div class="drink-card" style="--accent: #00f5ff;">
+        <div class="drink-icon">🍸</div>
+        <div class="drink-name" style="color:#00f5ff;">Neon Martini</div>
+        <div class="drink-desc">Gin premium con tónica azul neón. La firma de la casa.</div>
+        <div class="drink-price" style="color:#00f5ff;">$60</div>
+      </div>
+      <div class="drink-card" style="--accent: #bf00ff;">
+        <div class="drink-icon">🍹</div>
+        <div class="drink-name" style="color:#bf00ff;">Eclipse Tropical</div>
+        <div class="drink-desc">Ron blanco, maracuyá, coco y hielo. Explosión de sabores.</div>
+        <div class="drink-price" style="color:#bf00ff;">$55</div>
+      </div>
+      <div class="drink-card" style="--accent: #ffd700;">
+        <div class="drink-icon">🥃</div>
+        <div class="drink-name" style="color:#ffd700;">Whisky On The Rocks</div>
+        <div class="drink-desc">Selección premium de single malt. Para paladares exigentes.</div>
+        <div class="drink-price" style="color:#ffd700;">$70</div>
+      </div>
+      <div class="drink-card" style="--accent: #ff6b35;">
+        <div class="drink-icon">🍺</div>
+        <div class="drink-name" style="color:#ff6b35;">Cerveza Artesanal</div>
+        <div class="drink-desc">Selección local e importada. Fría y perfecta para bailar.</div>
+        <div class="drink-price" style="color:#ff6b35;">$35</div>
+      </div>
+      <div class="drink-card" style="--accent: #00ff88;">
+        <div class="drink-icon">🧃</div>
+        <div class="drink-name" style="color:#00ff88;">Mocktail Eléctrico</div>
+        <div class="drink-desc">Sin alcohol, con todo el sabor. Para quienes manejan esta noche.</div>
+        <div class="drink-price" style="color:#00ff88;">$30</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROMOS -->
+  <section id="promos" style="position:relative;z-index:1;">
+    <div class="section-label">🔥 Ofertas especiales</div>
+    <h2 class="section-title">Promociones</h2>
+    <div class="sep"></div>
+
+    <div class="promo-banner">
+      <div class="promo-text">
+        <h3>🍾 Happy Hour — 10 PM a Medianoche</h3>
+        <p>2×1 en todos los cócteles de la barra. Solo viernes y sábados.</p>
+      </div>
+      <div class="promo-badge">2×1</div>
+    </div>
+
+    <div class="promo-banner" style="background: linear-gradient(135deg, rgba(0,245,255,0.1), rgba(0,255,136,0.1)); border-color: rgba(0,245,255,0.3);">
+      <div class="promo-text">
+        <h3 style="color: var(--neon-cyan);">🎉 Botella VIP</h3>
+        <p>Reserva tu mesa VIP con botella incluida. Espacios limitados — reserva antes de las 8 PM.</p>
+      </div>
+      <div class="promo-badge" style="background: linear-gradient(135deg, var(--neon-cyan), #00ff88);">VIP</div>
+    </div>
+
+    <div class="promo-banner" style="background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,107,53,0.1)); border-color: rgba(255,215,0,0.3);">
+      <div class="promo-text">
+        <h3 style="color: var(--neon-gold);">🎂 Cumpleaños Gratis</h3>
+        <p>Llega en tu cumpleaños con ID y recibe entrada gratis + shot de bienvenida.</p>
+      </div>
+      <div class="promo-badge" style="background: linear-gradient(135deg, var(--neon-gold), #ff6b35); color: #000;">🎂 FREE</div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="logo">NEON ECLIPSE</span>
+    <p>© 2026 · La noche nunca termina aquí · Todos los derechos reservados</p>
+    <p style="margin-top:10px;">Avenida Principal 404, Col. Centro · Tel: +52 55 1234 5678</p>
+  </footer>
+
+</div>
+
+<!-- CHAT ASSISTANT -->
+<div class="chat-widget">
+  <div class="chat-panel" id="chatPanel">
+    <div class="chat-header">
+      <div class="chat-avatar">🤖</div>
+      <div>
+        <div class="chat-title">ASISTENTE ECLIPSE</div>
+        <div class="chat-status">En línea ahora</div>
+      </div>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="quick-btns">
+      <button class="quick-btn" onclick="quickAsk('horarios')">⏰ Horarios</button>
+      <button class="quick-btn" onclick="quickAsk('entrada')">🎟️ Entrada</button>
+      <button class="quick-btn" onclick="quickAsk('bebidas')">🍹 Bebidas</button>
+      <button class="quick-btn" onclick="quickAsk('reservar')">🪑 Reservar</button>
+      <button class="quick-btn" onclick="quickAsk('promos')">🔥 Promos</button>
+      <button class="quick-btn" onclick="quickAsk('ubicacion')">📍 Ubicación</button>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" class="chat-input" id="chatInput" placeholder="Escribe aquí..." onkeydown="if(event.key==='Enter') sendMsg()">
+      <button class="chat-send" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+  <div class="chat-bubble" onclick="toggleChat()">🎵</div>
+</div>
+
+<script>
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const cursorDot = document.getElementById('cursorDot');
+let mx = 0, my = 0, cx = 0, cy = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursorDot.style.left = mx + 'px'; cursorDot.style.top = my + 'px'; });
+function animCursor() { cx += (mx - cx) * 0.12; cy += (my - cy) * 0.12; cursor.style.left = cx + 'px'; cursor.style.top = cy + 'px'; requestAnimationFrame(animCursor); }
+animCursor();
+
+// ── CLOCK ──
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── PARTICLES ──
+const pContainer = document.getElementById('particles');
+const colors = ['#ff00aa','#00f5ff','#bf00ff','#ffd700','#ffffff'];
+for (let i = 0; i < 40; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 4 + 2;
+  p.style.cssText = `
+    width:${size}px; height:${size}px;
+    left:${Math.random()*100}%;
+    background:${colors[Math.floor(Math.random()*colors.length)]};
+    animation-duration:${Math.random()*8+6}s;
+    animation-delay:${Math.random()*8}s;
+    opacity:0.7;
+    box-shadow: 0 0 ${size*2}px currentColor;
+  `;
+  pContainer.appendChild(p);
+}
+
+// ── SCHEDULE ──
+const days = [
+  { day: 'Lunes', open: false },
+  { day: 'Martes', open: false },
+  { day: 'Miércoles', time: '9 PM – 2 AM', note: 'Entrada libre hasta las 10 PM' },
+  { day: 'Jueves', time: '9 PM – 3 AM', note: 'Noche universitaria' },
+  { day: 'Viernes', time: '10 PM – 5 AM', note: 'DJ invitado — 2×1 cócteles' },
+  { day: 'Sábado', time: '10 PM – 6 AM', note: '¡La noche más grande!' },
+  { day: 'Domingo', time: '8 PM – 2 AM', note: 'Sesión relajada, pop & retro' },
+];
+const today = new Date().getDay(); // 0=Sun
+const dayMap = { 0:6, 1:0, 2:1, 3:2, 4:3, 5:4, 6:5 };
+const todayIdx = dayMap[today];
+
+const grid = document.getElementById('scheduleGrid');
+days.forEach((d, i) => {
+  const card = document.createElement('div');
+  card.className = 'schedule-card' + (i === todayIdx && d.time ? ' open' : '');
+  card.innerHTML = d.open === false
+    ? `<div class="schedule-day">${d.day}</div><div class="schedule-closed">Cerrado</div>`
+    : `<div class="schedule-day">${d.day}</div>
+       <div class="schedule-time">${d.time}</div>
+       <div class="schedule-note">${d.note}</div>`;
+  if (i === todayIdx) card.style.borderColor = 'rgba(255,215,0,0.4)';
+  grid.appendChild(card);
+});
+
+// ── CHAT ──
+const knowledgeBase = {
+  horarios: '⏰ Abrimos Miércoles 9 PM–2 AM, Jueves 9 PM–3 AM, Viernes 10 PM–5 AM, Sábados 10 PM–6 AM y Domingos 8 PM–2 AM. Lunes y Martes descansamos para cargar energía 😄',
+  entrada: '🎟️ La entrada varía según el día: Miércoles es gratis hasta las 10 PM, Jueves $80 con consumo incluido, Viernes $120 y Sábados $150. VIP tiene acceso directo sin fila.',
+  bebidas: '🍹 Tenemos champagne, cócteles signature como el Neon Martini, bebidas tropicales, whisky premium, cerveza artesanal y mocktails sin alcohol. Pregunta al bartender por el menú del día.',
+  reservar: '🪑 Para reservar mesa VIP escríbenos al WhatsApp +52 55 1234 5678 o llámanos antes de las 8 PM el día que quieras venir. Tenemos paquetes con botella incluida.',
+  promos: '🔥 Tenemos 2×1 en cócteles de 10 PM a medianoche (viernes y sábados), paquetes VIP con botella, y entrada gratis en tu cumpleaños. ¡Muéstranos tu INE!',
+  ubicacion: '📍 Estamos en Avenida Principal 404, Col. Centro. Hay estacionamiento cercano y parada de metro a 2 cuadras. Google Maps: "Neon Eclipse Discoteca".',
+};
+
+let chatOpen = false;
+let greeted = false;
+
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('chatPanel').classList.toggle('open', chatOpen);
+  if (chatOpen && !greeted) {
+    greeted = true;
+    setTimeout(() => addMsg('bot', '¡Bienvenido a Neon Eclipse! 🌟 Soy tu asistente virtual. Puedo ayudarte con horarios, bebidas, reservas, promos y mucho más. ¿Qué buscas esta noche? 🎶'), 400);
+  }
+}
+
+function openChat() {
+  chatOpen = false;
+  toggleChat();
+}
+
+function addMsg(type, text) {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `msg ${type}`;
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping(cb) {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+  div.id = 'typing';
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(() => { div.remove(); cb(); }, 1200);
+}
+
+function getReply(text) {
+  const t = text.toLowerCase();
+  if (t.includes('horario') || t.includes('hora') || t.includes('cuándo') || t.includes('cuando') || t.includes('abren')) return knowledgeBase.horarios;
+  if (t.includes('entrada') || t.includes('precio') || t.includes('costo') || t.includes('cover') || t.includes('cuánto cuesta')) return knowledgeBase.entrada;
+  if (t.includes('bebida') || t.includes('trago') || t.includes('cóctel') || t.includes('alcohol') || t.includes('drink') || t.includes('beber')) return knowledgeBase.bebidas;
+  if (t.includes('reserva') || t.includes('mesa') || t.includes('vip') || t.includes('reservar')) return knowledgeBase.reservar;
+  if (t.includes('promo') || t.includes('oferta') || t.includes('descuento') || t.includes('gratis') || t.includes('2x1')) return knowledgeBase.promos;
+  if (t.includes('dónde') || t.includes('donde') || t.includes('ubicación') || t.includes('dirección') || t.includes('llegar') || t.includes('mapa')) return knowledgeBase.ubicacion;
+  if (t.includes('hola') || t.includes('buenas') || t.includes('hey')) return '¡Hey! 🎉 Qué bueno que estás aquí. Puedo informarte sobre horarios, bebidas, precios, reservas, promos y ubicación. ¿Por dónde empezamos?';
+  if (t.includes('gracias') || t.includes('ok') || t.includes('perfecto')) return '¡Con gusto! 🌟 Si tienes más preguntas, aquí estaré. ¡Que la noche sea increíble! 🎶✨';
+  return '🤔 Hmm, no entendí bien. Prueba preguntarme sobre: horarios, entrada, bebidas, reservas, promos o ubicación. También puedes tocar los botones de abajo 👇';
+}
+
+function quickAsk(topic) {
+  const labels = { horarios:'¿Cuáles son los horarios?', entrada:'¿Cuánto cuesta la entrada?', bebidas:'¿Qué bebidas tienen?', reservar:'Quiero reservar una mesa', promos:'¿Qué promociones tienen?', ubicacion:'¿Dónde están ubicados?' };
+  addMsg('user', labels[topic]);
+  showTyping(() => addMsg('bot', knowledgeBase[topic]));
+}
+
+function sendMsg() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  addMsg('user', text);
+  input.value = '';
+  showTyping(() => addMsg('bot', getReply(text)));
+}
+</script>
+</body>
+</html>
